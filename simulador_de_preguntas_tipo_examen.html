@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de Preguntas</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+    .card { background:#fff; padding:20px; border-radius:10px; max-width:700px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,.1); }
+    h2 { margin-top:0; }
+    button { display:block; margin:10px 0; padding:10px; width:100%; border-radius:6px; border:1px solid #ccc; cursor:pointer; background:#fafafa; }
+    button:hover { background:#eaeaea; }
+    .correct { background:#c8f7c5; border-color:#2ecc71; }
+    .incorrect { background:#f7c5c5; border-color:#e74c3c; }
+    .next { margin-top:15px; background:#dbeafe; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <p id="feedback"></p>
+    <button class="next" onclick="nextQuestion()">Siguiente pregunta</button>
+  </div>
+
+<script>
+const questions = [
+  {
+    q: "La razón geométrica de dos números es 7/13 y su razón aritmética es 42. ¿Cuál es la suma?",
+    options: ["140", "91", "126", "147"],
+    answer: "140"
+  },
+  {
+    q: "Si no recargo la tarjeta Movilízate, no puedo usar el metro. Si no puedo usar el metro, llego tarde. ¿Qué se concluye?",
+    options: [
+      "Si la recargo, llego tarde",
+      "Si no llego tarde, no recargué",
+      "Si no recargo la tarjeta, llego tarde",
+      "Si llego tarde, uso el metro"
+    ],
+    answer: "Si no recargo la tarjeta, llego tarde"
+  }
+];
+
+let index = 0;
+
+function loadQuestion() {
+  const q = questions[index];
+  document.getElementById('question').innerText = q.q;
+  const optionsDiv = document.getElementById('options');
+  const feedback = document.getElementById('feedback');
+  feedback.innerText = "";
+  optionsDiv.innerHTML = "";
+
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(btn, opt);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, selected) {
+  const correct = questions[index].answer;
+  const buttons = document.querySelectorAll('#options button');
+  buttons.forEach(b => b.disabled = true);
+
+  if (selected === correct) {
+    button.classList.add('correct');
+    document.getElementById('feedback').innerText = "✔ Correcto";
+  } else {
+    button.classList.add('incorrect');
+    buttons.forEach(b => {
+      if (b.innerText === correct) b.classList.add('correct');
+    });
+    document.getElementById('feedback').innerText = "✘ Incorrecto. La respuesta correcta es: " + correct;
+  }
+}
+
+function nextQuestion() {
+  index = (index + 1) % questions.length; // infinito
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
